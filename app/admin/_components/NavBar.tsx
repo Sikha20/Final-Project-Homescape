@@ -1,7 +1,6 @@
 "use client"
 import { Show, UserButton } from '@clerk/nextjs'
 import { Menu, Home } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 
@@ -35,9 +34,16 @@ function NavBar() {
                     </Link>
 
                     <div className='flex items-center space-x-4'>
-                        <button className="px-3 py-2 text-sm font-medium rounded-md hover:bg-gray-100">
-                            Admin Panel
-                        </button>
+                        <Link href="/admin/dashboard">
+                            <button className="px-3 py-2 text-sm font-medium rounded-md hover:bg-gray-100">
+                                Admin Panel
+                            </button>
+                        </Link>
+                        <Link href="/admin/messages">
+                            <button className="px-3 py-2 text-sm font-medium rounded-md hover:bg-gray-100">
+                                Messages
+                            </button>
+                        </Link>
 
                         <Show when="signed-in">
                             <div className='flex items-center'>

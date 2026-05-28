@@ -243,12 +243,18 @@ function FilterSection() {
           </div>
 
           {/* Search Button */}
-          <div className="pt-6">
+          <div className="pt-6 space-y-3">
             <button
               onClick={handleSearch}
               className="w-full bg-gray-800 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500"
             >
               Apply Filters
+            </button>
+            <button
+              onClick={() => router.push("/messages")}
+              className="w-full bg-[#789274] text-white px-6 py-3 rounded-lg hover:bg-[#5a6d56] transition-colors focus:outline-none flex items-center justify-center gap-2 font-semibold text-sm shadow-sm"
+            >
+              Contact Support
             </button>
           </div>
         </div>

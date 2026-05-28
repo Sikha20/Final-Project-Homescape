@@ -5,7 +5,9 @@ import Image from "next/image";
 import { BuyPropertyDialog } from "../_component/BuyProperties";
 import { BookVisitDialog } from "../_component/BookVisitDialog";
 import { PrintPropertyButton } from "../_component/PrintPropertyButton";
-import { FaMapMarkerAlt, FaBed, FaBath, FaRulerCombined, FaCheckCircle, FaHeart, FaHome, FaRulerCombined as FaCategory } from 'react-icons/fa';
+import { ContactLandlordDialog } from "../_component/ContactLandlordDialog";
+import Link from "next/link";
+import { FaMapMarkerAlt, FaBed, FaBath, FaRulerCombined, FaCheckCircle, FaHeart, FaHome } from 'react-icons/fa';
 import PropertyMapWrapper from "../_component/PropertyMapWrapper";
 
 async function Page({ params }: TPageProps) {
@@ -162,6 +164,22 @@ async function Page({ params }: TPageProps) {
                 <div className="flex w-full lg:w-auto flex-col sm:flex-row gap-3 sm:gap-4 justify-center sm:justify-start">
                   <div className="w-full sm:w-auto min-w-[150px]"><BuyPropertyDialog property={property} /></div>
                   <div className="w-full sm:w-auto min-w-[150px]"><BookVisitDialog propertyId={property!.id} /></div>
+                  <div className="w-full sm:w-auto min-w-[150px]">
+                    <ContactLandlordDialog 
+                      landlordId={property!.userId} 
+                      landlordName={property!.landlord.name || "Owner"} 
+                      propertyId={property!.id}
+                      propertyTitle={`${property!.category} in ${property!.location}`}
+                    />
+                  </div>
+                  <div className="w-full sm:w-auto min-w-[150px]">
+                    <Link
+                      href="/messages"
+                      className="w-full h-full inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-slate-700 font-semibold px-4 py-3 text-sm transition-colors text-center shadow-sm"
+                    >
+                      Report Listing
+                    </Link>
+                  </div>
                 </div>
              </div>
            </div>

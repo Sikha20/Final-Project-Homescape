@@ -54,9 +54,17 @@ export default async function ManageListingsPage() {
 
     return (
         <div className="min-h-screen bg-gray-50 p-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-12 text-center">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4 text-center">
                 Manage Your Properties
             </h1>
+            <div className="flex justify-center mb-12">
+                <Link
+                    href="/messages"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#789274] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#5a6d56] shadow-sm"
+                >
+                    Contact Support
+                </Link>
+            </div>
             <div className="max-w-6xl mx-auto space-y-16">
                 {/* Properties I own section */}
                 <section className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">

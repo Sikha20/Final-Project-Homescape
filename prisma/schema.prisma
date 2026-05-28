@@ -31,6 +31,8 @@ model User {
 
   Payment  Payment[]
   Visit    Visit[]
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
 }
 
 model Payment {
@@ -88,6 +90,7 @@ model Property {
   Payment Payment[]
   Visit   Visit[]
   VacancyAnnouncement VacancyAnnouncement?
+  messages Message[]
 }
 
 model PropertyImages {
@@ -171,4 +174,22 @@ model VacancyAnnouncement {
   postedByUserId  String             // the user who posted
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  fromUserId  String
+  toUserId    String
+  subject     String?
+  body        String
+  status      String   @default("PENDING") // "PENDING", "ACCEPTED", "REJECTED"
+  
+  fromUser    User     @relation("SentMessages", fields: [fromUserId], references: [userId], onDelete: Cascade)
+  toUser      User     @relation("ReceivedMessages", fields: [toUserId], references: [userId], onDelete: Cascade)
+
+  propertyId  String?
+  property    Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

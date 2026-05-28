@@ -13,7 +13,8 @@ const isPublicRoute = createRouteMatcher([
 const isProtectedRoute = createRouteMatcher([
   "/create-property",
   "/my-properties",
-  "/bookings"
+  "/bookings",
+  "/messages(.*)"
 ]);
 
 const isAdminRoute = createRouteMatcher([
