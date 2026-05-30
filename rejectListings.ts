@@ -1,9 +1,9 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { sendEmail } from "./sendEmail";
+import { sendEmail } from "./actions/sendEmail";
 import { revalidatePath } from "next/cache";
-import { sendWhatsappMessage } from "./sendWhatsapp";
+import { sendWhatsappMessage } from "./actions/sendWhatsapp";
 
 export const rejectListings = async (
   id: string,

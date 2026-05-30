@@ -31,8 +31,10 @@ model User {
 
   Payment  Payment[]
   Visit    Visit[]
-  sentMessages     Message[] @relation("SentMessages")
-  receivedMessages Message[] @relation("ReceivedMessages")
+  
+  tenantConversations   Conversation[] @relation("TenantConversations")
+  landlordConversations Conversation[] @relation("LandlordConversations")
+  messages             Message[]
 }
 
 model Payment {
@@ -90,7 +92,7 @@ model Property {
   Payment Payment[]
   Visit   Visit[]
   VacancyAnnouncement VacancyAnnouncement?
-  messages Message[]
+  conversations Conversation[]
 }
 
 model PropertyImages {
@@ -176,20 +178,54 @@ model VacancyAnnouncement {
   updatedAt       DateTime @updatedAt
 }
 
-model Message {
-  id          String   @id @default(cuid())
-  fromUserId  String
-  toUserId    String
-  subject     String?
-  body        String
-  status      String   @default("PENDING") // "PENDING", "ACCEPTED", "REJECTED"
+model Conversation {
+  id               String             @id @default(cuid())
+  propertyId       String?
+  property         Property?          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   
-  fromUser    User     @relation("SentMessages", fields: [fromUserId], references: [userId], onDelete: Cascade)
-  toUser      User     @relation("ReceivedMessages", fields: [toUserId], references: [userId], onDelete: Cascade)
+  tenantId         String
+  tenant           User               @relation("TenantConversations", fields: [tenantId], references: [userId], onDelete: Cascade)
+  
+  landlordId       String
+  landlord         User               @relation("LandlordConversations", fields: [landlordId], references: [userId], onDelete: Cascade)
 
-  propertyId  String?
-  property    Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  status           ConversationStatus @default(PENDING) // PENDING, ACCEPTED, REJECTED
+  messages         Message[]
+  
+  // Cached for lightning-fast queries (eliminates in-memory joins)
+  lastMessageText  String?            
+  lastMessageAt    DateTime           @default(now())
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  // Prevents duplicate threads between the same tenant and landlord for a property
+  @@unique([propertyId, tenantId, landlordId])
+  @@index([tenantId])
+  @@index([landlordId])
+  @@index([lastMessageAt(sort: Desc)])
+}
+
+enum ConversationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [userId], onDelete: Cascade)
+  
+  body           String
+  isRead         Boolean      @default(false)
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([conversationId])
+  @@index([createdAt(sort: Asc)])
 }

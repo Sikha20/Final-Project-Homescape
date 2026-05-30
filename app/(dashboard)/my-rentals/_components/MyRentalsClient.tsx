@@ -16,7 +16,6 @@ export default function MyRentalsClient({ rentals }: { rentals: any[] }) {
       const result = await initializePayment({
         property: property as unknown as TProperty,
         totalAmount: property.price,
-        returnUrl: `${window.location.origin}/my-rentals`,
       });
 
       if (result.success && result.response?.payment_url) {

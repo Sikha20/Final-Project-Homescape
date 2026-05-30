@@ -26,7 +26,6 @@ export async function isUserAdmin(checkUserId: string) {
 
 export async function getAdminUser() {
   try {
-    // 1. Try to find user with "admin" in their name
     let admin = await db.user.findFirst({
       where: {
         name: {
@@ -39,7 +38,6 @@ export async function getAdminUser() {
       },
     });
 
-    // 2. If not found, try to find user with "admin" in their email
     if (!admin) {
       admin = await db.user.findFirst({
         where: {
@@ -58,7 +56,6 @@ export async function getAdminUser() {
       });
     }
 
-    // 3. Fallback: get the first user in the system
     if (!admin) {
       admin = await db.user.findFirst({
         include: {
@@ -90,29 +87,29 @@ function determineUserRole(user: any) {
   return "User";
 }
 
+// Renders the inbox as a list of conversation threads
 export async function getInboxMessages() {
   const { userId } = await auth();
   if (!userId) return [];
 
   try {
-    const messages = await db.message.findMany({
+    // Find all conversations where the user is tenant or landlord
+    const conversations = await db.conversation.findMany({
       where: {
         OR: [
-          // Messages received by this user
-          { toUserId: userId },
-          // Messages sent by this user that are accepted/connected
-          { fromUserId: userId, status: "ACCEPTED" },
+          { tenantId: userId },
+          { landlordId: userId },
         ],
       },
       include: {
-        fromUser: {
+        tenant: {
           include: {
             properties: true,
             rental: true,
             emails: true,
           },
         },
-        toUser: {
+        landlord: {
           include: {
             properties: true,
             rental: true,
@@ -122,48 +119,36 @@ export async function getInboxMessages() {
         property: true,
       },
       orderBy: {
-        createdAt: "desc",
+        lastMessageAt: "desc",
       },
     });
 
-    // Filter to keep only the latest message per distinct user conversation
-    // to keep the inbox neat and avoid duplicate conversation threads
-    const seenUsers = new Set<string>();
-    const uniqueMessages: typeof messages = [];
-
-    for (const msg of messages) {
-      const isReceived = msg.toUserId === userId;
-      const otherUserId = isReceived ? msg.fromUserId : msg.toUserId;
-
-      if (!seenUsers.has(otherUserId)) {
-        seenUsers.add(otherUserId);
-        uniqueMessages.push(msg);
-      }
-    }
-
-    return uniqueMessages.map((msg) => {
-      const isReceived = msg.toUserId === userId;
-      const otherUser = isReceived ? msg.fromUser : msg.toUser;
-      const otherUserId = isReceived ? msg.fromUserId : msg.toUserId;
+    return conversations.map((conv) => {
+      const isTenantMe = conv.tenantId === userId;
+      const otherUser = isTenantMe ? conv.landlord : conv.tenant;
+      const otherUserId = isTenantMe ? conv.landlordId : conv.tenantId;
       const otherUserRole = determineUserRole(otherUser);
 
-      let inquiryDetails = "General Inquiry";
-      if (msg.property) {
-        inquiryDetails = `${msg.property.category.replace("_", " ")} in ${msg.property.location}`;
-      } else if (otherUserRole === "Admin") {
-        inquiryDetails = "Support Channel";
+      let inquiryDetails = "Support Channel";
+      if (conv.property) {
+        inquiryDetails = `${conv.property.category.replace("_", " ")} in ${conv.property.location}`;
       }
 
+      const subject = conv.property
+        ? `Inquiry: ${conv.property.noOfRooms || 0} Room ${conv.property.category.replace("_", " ")}`
+        : "Direct support inquiry";
+
       return {
-        id: msg.id,
+        id: conv.id,
         from: otherUser?.name || "Anonymous User",
         fromUserId: otherUserId,
         fromUserRole: otherUserRole,
-        subject: msg.subject || "No Subject",
-        body: msg.body,
-        status: msg.status,
-        createdAt: msg.createdAt.toISOString(),
-        studentInfo: inquiryDetails,
+        subject: subject,
+        body: conv.lastMessageText || "No messages yet.",
+        status: conv.status,
+        createdAt: conv.lastMessageAt.toISOString(),
+        studentInfo: inquiryDetails, // Backwards compatible with legacy key
+        isTenantMe: isTenantMe,
       };
     });
   } catch (error) {
@@ -172,35 +157,36 @@ export async function getInboxMessages() {
   }
 }
 
-export async function handleMessageAction(messageId: string, action: "ACCEPT" | "REJECT" | "DELETE") {
+// Accept, reject, or delete conversation
+export async function handleMessageAction(conversationId: string, action: "ACCEPT" | "REJECT" | "DELETE") {
   const { userId } = await auth();
   if (!userId) return { success: false, error: "Not authenticated" };
 
   try {
-    const message = await db.message.findUnique({
-      where: { id: messageId },
+    const conversation = await db.conversation.findUnique({
+      where: { id: conversationId },
     });
 
-    if (!message) return { success: false, error: "Message not found" };
+    if (!conversation) return { success: false, error: "Conversation not found" };
 
-    // Only the recipient can accept/reject/delete
-    if (message.toUserId !== userId) {
+    // Security check: Only the participants can perform actions.
+    if (conversation.tenantId !== userId && conversation.landlordId !== userId) {
       return { success: false, error: "Unauthorized" };
     }
 
     if (action === "ACCEPT") {
-      await db.message.update({
-        where: { id: messageId },
+      await db.conversation.update({
+        where: { id: conversationId },
         data: { status: "ACCEPTED" },
       });
     } else if (action === "REJECT") {
-      await db.message.update({
-        where: { id: messageId },
+      await db.conversation.update({
+        where: { id: conversationId },
         data: { status: "REJECTED" },
       });
     } else if (action === "DELETE") {
-      await db.message.delete({
-        where: { id: messageId },
+      await db.conversation.delete({
+        where: { id: conversationId },
       });
     }
 
@@ -208,63 +194,108 @@ export async function handleMessageAction(messageId: string, action: "ACCEPT" | 
     revalidatePath("/admin/messages");
     return { success: true };
   } catch (error) {
-    console.error(`Error performing action ${action} on message:`, error);
+    console.error(`Error performing action ${action} on conversation:`, error);
     return { success: false, error: "Failed to perform action" };
   }
 }
 
-export async function sendMessage(toUserId: string, body: string, subject?: string, propertyId?: string) {
-  const { userId, sessionClaims } = await auth();
+// Send a message securely and link it to a conversation thread
+export async function sendMessage(
+  toUserId: string,
+  body: string,
+  subject?: string,
+  propertyId?: string,
+  conversationId?: string
+) {
+  const { userId } = await auth();
   if (!userId) return { success: false, error: "Not authenticated" };
   if (userId === toUserId) return { success: false, error: "You cannot message yourself" };
 
   try {
-    const isAdminSender = sessionClaims?.metadata?.role === "admin";
-    const isAdminRecipient = await isUserAdmin(toUserId);
-    const isDirectChat = isAdminSender || isAdminRecipient;
+    let targetConversationId = conversationId;
 
-    // Check if there is an existing PENDING message from this user to the recipient
-    // (Only check if this is NOT a direct admin chat)
-    if (!isDirectChat) {
-      const lastPendingMessage = await db.message.findFirst({
-        where: {
-          fromUserId: userId,
-          toUserId: toUserId,
-          status: "PENDING",
-        },
-      });
+    // 1. If conversationId is not provided, locate or create a conversation thread
+    if (!targetConversationId) {
+      if (propertyId) {
+        // Enforce thread uniqueness per (Property, Tenant, Landlord)
+        const conversation = await db.conversation.upsert({
+          where: {
+            propertyId_tenantId_landlordId: {
+              propertyId,
+              tenantId: userId,
+              landlordId: toUserId,
+            },
+          },
+          create: {
+            propertyId,
+            tenantId: userId,
+            landlordId: toUserId,
+            status: "PENDING", // Initial inquiry begins as pending approval
+          },
+          update: {}, // Do nothing if it already exists
+        });
+        targetConversationId = conversation.id;
+      } else {
+        // Direct support/admin chat without a property listing
+        const existingSupportConv = await db.conversation.findFirst({
+          where: {
+            propertyId: null,
+            OR: [
+              { tenantId: userId, landlordId: toUserId },
+              { tenantId: toUserId, landlordId: userId },
+            ],
+          },
+        });
 
-      if (lastPendingMessage) {
-        return { 
-          success: false, 
-          error: "Please wait for your previous message to be approved by the host." 
-        };
+        if (existingSupportConv) {
+          targetConversationId = existingSupportConv.id;
+        } else {
+          // Support chats are pre-accepted by default
+          const newSupportConv = await db.conversation.create({
+            data: {
+              tenantId: userId,
+              landlordId: toUserId,
+              status: "ACCEPTED",
+            },
+          });
+          targetConversationId = newSupportConv.id;
+        }
       }
     }
 
-    // Check if there is already an ACCEPTED conversation between these users
-    const hasAcceptedConversation = await db.message.findFirst({
-      where: {
-        OR: [
-          { fromUserId: userId, toUserId: toUserId, status: "ACCEPTED" },
-          { fromUserId: toUserId, toUserId: userId, status: "ACCEPTED" },
-        ],
-      },
+    // 2. Load the target conversation thread and verify access
+    const conversation = await db.conversation.findUnique({
+      where: { id: targetConversationId },
     });
 
-    // If already accepted, or if it involves an admin, new messages bypass PENDING
-    const status = (hasAcceptedConversation || isDirectChat) ? "ACCEPTED" : "PENDING";
+    if (!conversation) return { success: false, error: "Conversation not found" };
 
-    const newMessage = await db.message.create({
-      data: {
-        fromUserId: userId,
-        toUserId,
-        subject: subject || (isDirectChat ? "Direct Support Message" : "Inquiry"),
-        body,
-        status,
-        propertyId: propertyId || null,
-      },
-    });
+    if (conversation.tenantId !== userId && conversation.landlordId !== userId) {
+      return { success: false, error: "Unauthorized access to thread" };
+    }
+
+    // Shielding check: Landlord cannot reply to a PENDING inquiry without accepting it
+    if (conversation.status === "PENDING" && userId === conversation.landlordId) {
+      return { success: false, error: "You must accept the inquiry before replying." };
+    }
+
+    // 3. Write message and update conversation cache details in a transaction
+    const [newMessage] = await db.$transaction([
+      db.message.create({
+        data: {
+          conversationId: targetConversationId,
+          senderId: userId,
+          body,
+        },
+      }),
+      db.conversation.update({
+        where: { id: targetConversationId },
+        data: {
+          lastMessageText: body,
+          lastMessageAt: new Date(),
+        },
+      }),
+    ]);
 
     revalidatePath("/messages");
     revalidatePath("/admin/messages");
@@ -275,20 +306,50 @@ export async function sendMessage(toUserId: string, body: string, subject?: stri
   }
 }
 
-export async function getChatMessages(otherUserId: string) {
+// Fetch all messages belonging to a conversation thread
+export async function getChatMessages(conversationIdOrUserId: string) {
   const { userId } = await auth();
   if (!userId) return [];
 
   try {
+    let targetConversation = await db.conversation.findUnique({
+      where: { id: conversationIdOrUserId },
+      include: {
+        tenant: true,
+        landlord: true,
+      },
+    });
+
+    // Backwards-compatibility check: If it's a User ID instead of a Conversation ID
+    if (!targetConversation) {
+      targetConversation = await db.conversation.findFirst({
+        where: {
+          OR: [
+            { tenantId: userId, landlordId: conversationIdOrUserId },
+            { tenantId: conversationIdOrUserId, landlordId: userId },
+          ],
+        },
+        include: {
+          tenant: true,
+          landlord: true,
+        },
+      });
+    }
+
+    if (!targetConversation) return [];
+
+    // Security check: Verify user is participant
+    if (targetConversation.tenantId !== userId && targetConversation.landlordId !== userId) {
+      return [];
+    }
+
+    // Fetch messages in chronological order
     const messages = await db.message.findMany({
       where: {
-        OR: [
-          { fromUserId: userId, toUserId: otherUserId },
-          { fromUserId: otherUserId, toUserId: userId },
-        ],
+        conversationId: targetConversation.id,
       },
       include: {
-        fromUser: true,
+        sender: true,
       },
       orderBy: {
         createdAt: "asc",
@@ -297,14 +358,39 @@ export async function getChatMessages(otherUserId: string) {
 
     return messages.map((msg) => ({
       id: msg.id,
-      fromUserId: msg.fromUserId,
-      fromName: msg.fromUser?.name || "User",
+      fromUserId: msg.senderId,
+      fromName: msg.sender?.name || "User",
       body: msg.body,
-      status: msg.status,
+      status: targetConversation.status, // Return conversation status for shielding checks
       createdAt: msg.createdAt.toISOString(),
     }));
   } catch (error) {
     console.error("Error fetching chat messages:", error);
     return [];
+  }
+}
+
+// Mark messages in conversation as read for offline tracking
+export async function markMessagesAsRead(conversationId: string) {
+  const { userId } = await auth();
+  if (!userId) return { success: false };
+
+  try {
+    await db.message.updateMany({
+      where: {
+        conversationId,
+        senderId: { not: userId },
+        isRead: false,
+      },
+      data: {
+        isRead: true,
+      },
+    });
+
+    revalidatePath("/messages");
+    return { success: true };
+  } catch (error) {
+    console.error("Error marking messages as read:", error);
+    return { success: false };
   }
 }

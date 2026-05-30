@@ -19,7 +19,8 @@ import {
   handleMessageAction, 
   sendMessage, 
   getChatMessages, 
-  getAdminUser 
+  getAdminUser,
+  markMessagesAsRead
 } from "@/actions/messages";
 import { useSearchParams } from "next/navigation";
 
@@ -37,6 +38,7 @@ interface InboxMessage {
   status: string;
   createdAt: string;
   studentInfo?: string;
+  isTenantMe?: boolean;
 }
 
 interface ChatMessage {
@@ -83,6 +85,7 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
           status: "ACCEPTED",
           createdAt: new Date().toISOString(),
           studentInfo: "Direct Chat",
+          isTenantMe: true,
         };
         setMessages([virtualMsg, ...data]);
         setSelectedMessageId("virtual-new-chat");
@@ -121,25 +124,34 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
 
   const selectedMessage = messages.find((m) => m.id === selectedMessageId) || filteredMessages[0];
 
-  const selectedFromUserId = selectedMessage?.fromUserId;
   const selectedStatus = selectedMessage?.status;
 
   // Load Chat messages for selected conversation
   useEffect(() => {
-    if (!selectedFromUserId || selectedStatus !== "ACCEPTED" || selectedMessageId === "virtual-new-chat") {
+    if (!selectedMessage?.id || selectedMessageId === "virtual-new-chat") {
+      setChatMessages([]);
+      return;
+    }
+
+    // Call markMessagesAsRead as a side-effect when opening/viewing the chat
+    if (selectedMessage.id) {
+      markMessagesAsRead(selectedMessage.id).catch(err => console.error("Error marking messages as read:", err));
+    }
+
+    if (selectedStatus !== "ACCEPTED") {
       setChatMessages([]);
       return;
     }
 
     const fetchChat = async () => {
-      const msgs = await getChatMessages(selectedFromUserId);
+      const msgs = await getChatMessages(selectedMessage.id);
       setChatMessages(msgs);
     };
 
     fetchChat();
     const interval = setInterval(fetchChat, 3000); // Poll chat messages every 3 seconds for near real-time
     return () => clearInterval(interval);
-  }, [selectedFromUserId, selectedStatus, selectedMessageId]);
+  }, [selectedMessage?.id, selectedStatus, selectedMessageId]);
 
   // Scroll to bottom of chat
   useEffect(() => {
@@ -168,7 +180,14 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
     if (!newMessageText.trim() || !selectedMessage) return;
 
     setSending(true);
-    const res = await sendMessage(selectedMessage.fromUserId, newMessageText.trim(), selectedMessage.subject || "Reply");
+    // Send message thread-bound by providing the conversation id as the 5th parameter
+    const res = await sendMessage(
+      selectedMessage.fromUserId,
+      newMessageText.trim(),
+      selectedMessage.subject || "Reply",
+      undefined,
+      selectedMessage.id !== "virtual-new-chat" ? selectedMessage.id : undefined
+    );
     setSending(false);
 
     if (res.success) {
@@ -182,7 +201,7 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
         }
         setMessages(updatedData);
       } else {
-        const msgs = await getChatMessages(selectedMessage.fromUserId);
+        const msgs = await getChatMessages(selectedMessage.id);
         setChatMessages(msgs);
       }
     } else {
@@ -437,49 +456,67 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
 
               {/* Actions Toolbar */}
               <div className="flex items-center gap-3 mt-3 pt-2 border-t border-gray-100/50">
-                {selectedMessage.status === "PENDING" || selectedMessage.status === "REJECTED" ? (
-                  <>
-                    <Button
-                      onClick={() => handleAction(selectedMessage.id, "ACCEPT")}
-                      className="bg-[#789274] hover:bg-[#5a6d56] text-white text-[10px] h-7 px-3 font-bold rounded-xl shadow-xs"
-                    >
-                      {selectedMessage.status === "REJECTED"
-                        ? "Re-Accept & Chat"
-                        : "Accept Inquiry"}
-                    </Button>
-
-                    {selectedMessage.status !== "REJECTED" && (
-                      <Button
-                        onClick={() => handleAction(selectedMessage.id, "REJECT")}
-                        className="bg-white border border-red-200 text-red-600 hover:bg-red-50 text-[10px] h-7 px-3 font-bold rounded-xl"
-                      >
-                        Reject
-                      </Button>
-                    )}
-
-                    <Button
-                      onClick={() => {
-                        if (window.confirm("Are you sure you want to delete this inquiry?")) {
-                          handleAction(selectedMessage.id, "DELETE");
-                        }
-                      }}
-                      className="bg-white border border-gray-200 text-slate-500 hover:bg-gray-50 hover:text-red-600 text-[10px] h-7 px-2 font-bold rounded-xl ml-auto"
-                      title="Delete Inquiry"
-                    >
-                      Delete
-                    </Button>
-                  </>
+                {selectedMessage.isTenantMe ? (
+                  // For the Tenant (inquirer)
+                  selectedMessage.status === "PENDING" ? (
+                    <span className="text-[10px] text-amber-600 font-bold flex items-center gap-1">
+                      <Clock size={12} className="animate-pulse" /> Pending Landlord Approval.
+                    </span>
+                  ) : selectedMessage.status === "REJECTED" ? (
+                    <span className="text-[10px] text-red-600 font-bold flex items-center gap-1">
+                      <XCircle size={12} /> Inquiry Rejected.
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                      <CheckCircle size={12} /> Inquiry Approved. You can now chat in real-time.
+                    </span>
+                  )
                 ) : (
-                  <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
-                    <CheckCircle size={12} /> Approved. You can now chat in real-time.
-                  </span>
+                  // For the Landlord (recipient)
+                  selectedMessage.status === "PENDING" || selectedMessage.status === "REJECTED" ? (
+                    <>
+                      <Button
+                        onClick={() => handleAction(selectedMessage.id, "ACCEPT")}
+                        className="bg-[#789274] hover:bg-[#5a6d56] text-white text-[10px] h-7 px-3 font-bold rounded-xl shadow-xs"
+                      >
+                        {selectedMessage.status === "REJECTED"
+                          ? "Re-Accept & Chat"
+                          : "Accept Inquiry"}
+                      </Button>
+
+                      {selectedMessage.status !== "REJECTED" && (
+                        <Button
+                          onClick={() => handleAction(selectedMessage.id, "REJECT")}
+                          className="bg-white border border-red-200 text-red-600 hover:bg-red-50 text-[10px] h-7 px-3 font-bold rounded-xl"
+                        >
+                          Reject
+                        </Button>
+                      )}
+
+                      <Button
+                        onClick={() => {
+                          if (window.confirm("Are you sure you want to delete this inquiry?")) {
+                            handleAction(selectedMessage.id, "DELETE");
+                          }
+                        }}
+                        className="bg-white border border-gray-200 text-slate-500 hover:bg-gray-50 hover:text-red-600 text-[10px] h-7 px-2 font-bold rounded-xl ml-auto"
+                        title="Delete Inquiry"
+                      >
+                        Delete
+                      </Button>
+                    </>
+                  ) : (
+                    <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                      <CheckCircle size={12} /> Approved. You can now chat in real-time.
+                    </span>
+                  )
                 )}
               </div>
             </div>
 
             {/* Conversation/Body Area */}
             <div className="flex-1 p-6 overflow-y-auto relative bg-[#fcfaf7]/30">
-              {selectedMessage.status === "PENDING" ? (
+              {selectedMessage.status === "PENDING" && !selectedMessage.isTenantMe ? (
                 <div className="flex flex-col items-center justify-center h-48 bg-[#fcfaf7] rounded-2xl border-2 border-dashed border-gray-200 p-6 text-center">
                   <Clock className="text-amber-500 mb-2 animate-pulse" size={24} />
                   <p className="text-xs font-bold text-slate-700">Message content hidden</p>
@@ -487,7 +524,7 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
                     Accept this message inquiry to reveal the text and start chatting.
                   </p>
                 </div>
-              ) : selectedMessage.status === "REJECTED" ? (
+              ) : selectedMessage.status === "REJECTED" && !selectedMessage.isTenantMe ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 backdrop-blur-xs z-10">
                   <XCircle size={32} className="text-red-500 mb-2" />
                   <p className="text-sm font-bold text-slate-800">Inquiry Rejected</p>
@@ -575,7 +612,7 @@ function MessageInboxContent({ currentUserId }: MessageInboxProps) {
           <div className="h-full flex flex-col items-center justify-center bg-[#fcfaf7]/50 rounded-2xl border-2 border-dashed border-gray-200 text-slate-400 p-8">
             <Mail className="w-12 h-12 mb-3 opacity-20 text-[#789274]" />
             <p className="font-semibold text-sm">Select an inquiry from the inbox</p>
-            <p className="text-xs mt-1">Manage all parent, tenant, and support communication here.</p>
+            <p className="text-xs mt-1">Manage all landlord, tenant, and support communication here.</p>
           </div>
         )}
       </div>
