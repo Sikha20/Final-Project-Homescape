@@ -37,12 +37,6 @@ export default function LandingNavbar() {
             How It Works
           </Link>
           <Link
-            href="#testimonials"
-            className="px-3 py-2 text-sm font-medium hover:text-primary"
-          >
-            Testimonials
-          </Link>
-          <Link
             href="#faq"
             className="px-3 py-2 text-sm font-medium hover:text-primary"
           >
@@ -83,13 +77,6 @@ export default function LandingNavbar() {
               onClick={toggleMenu}
             >
               How It Works
-            </Link>
-            <Link
-              href="#testimonials"
-              className="text-sm font-medium py-2 hover:bg-gray-100 rounded-md px-3"
-              onClick={toggleMenu}
-            >
-              Testimonials
             </Link>
             <Link
               href="#faq"

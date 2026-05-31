@@ -4,61 +4,56 @@ import StepCard from "./stepCard";
 export default function HowItWorksSection() {
   const steps = [
     {
-      icon: <Search className="h-8 w-8 text-primary" aria-hidden="true" />,
-      title: "1. Search or List Properties",
+      icon: <Search className="h-8 w-8 text-[#789274]" aria-hidden="true" />,
+      title: "Search or List Properties",
       description:
-        "Easily browse thousands of rental properties or create a detailed listing for your space with our intuitive tools. Upload high-quality photos and accurate descriptions to attract ideal tenants quickly.",
+        "Browse thousands of rental properties or create a detailed listing for your space with our intuitive tools.",
     },
     {
-      icon: (
-        <MessageSquare className="h-8 w-8 text-primary" aria-hidden="true" />
-      ),
-      title: "2. Connect Securely",
+      icon: <MessageSquare className="h-8 w-8 text-[#789274]" aria-hidden="true" />,
+      title: "Connect Securely",
       description:
-        "Our end-to-end encrypted messaging system enables safe communication between landlords and tenants. Discuss rental terms, schedule viewings, and negotiate agreements with complete privacy.",
+        "Our encrypted messaging system enables safe communication between landlords and tenants to discuss terms and schedule viewings.",
     },
     {
-      icon: <CreditCard className="h-8 w-8 text-primary" aria-hidden="true" />,
-      title: "3. Complete Rental Transaction",
+      icon: <CreditCard className="h-8 w-8 text-[#789274]" aria-hidden="true" />,
+      title: "Complete Rental Transaction",
       description:
-        "Sign digital rental agreements and process payments through our secure platform. Enjoy automated reminders, deposit protection, and 24/7 support throughout your rental journey.",
+        "Process payments through our secure platform with automated reminders, deposit protection, and 24/7 support.",
     },
   ];
 
   return (
     <section
       id="how-it-works"
-      className="w-full py-16 md:py-32 flex justify-center bg-gray-50"
+      className="w-full py-16 md:py-24 bg-gray-50"
       aria-labelledby="how-it-works-heading"
     >
-      <div className="container px-4 md:px-6">
-        {/* Text Section */}
-        <div className="flex flex-col items-center justify-center space-y-4 text-center">
-          <div className="space-y-2">
-            <h2
-              id="how-it-works-heading"
-              className="font-bold tracking-tighter text-3xl sm:text-4xl md:text-5xl"
-            >
-              How Our Rental Platform Simplifies Your Experience
-            </h2>
-            <p className="max-w-[900px] text-muted-foreground text-sm sm:text-base md:text-lg text-gray-600">
-              Whether you&apos;re looking to rent or list a property, our
-              streamlined 3-step process makes it effortless and secure for
-              everyone involved.
-            </p>
-          </div>
+      <div className="container max-w-6xl mx-auto px-4 md:px-6">
+        <div className="text-center mb-14">
+          <span className="inline-block text-sm font-semibold text-[#789274] uppercase tracking-widest bg-[#789274]/10 px-4 py-1.5 rounded-full mb-4">
+            How It Works
+          </span>
+          <h2
+            id="how-it-works-heading"
+            className="font-bold text-3xl sm:text-4xl md:text-5xl text-gray-900 tracking-tight"
+          >
+            Simple Steps to Your Dream Rental
+          </h2>
+          <p className="mt-4 max-w-2xl mx-auto text-gray-500 md:text-lg">
+            Whether renting or listing, our streamlined 3-step process makes it effortless and secure for everyone.
+          </p>
         </div>
 
-        {/* Step Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12 md:mt-16">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-4">
           {steps.map((step, index) => (
-            <div key={index} className="flex flex-col">
-              <StepCard
-                icon={step.icon}
-                title={step.title}
-                description={step.description}
-              />
-            </div>
+            <StepCard
+              key={index}
+              icon={step.icon}
+              title={step.title}
+              description={step.description}
+              step={index + 1}
+            />
           ))}
         </div>
       </div>

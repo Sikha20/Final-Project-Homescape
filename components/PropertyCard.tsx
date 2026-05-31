@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
-import { MapPin, Building } from "lucide-react";
+import { MapPin, Bed, Bath, Tag } from "lucide-react";
 import Image from "next/image";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 
 interface PropertyCardProps {
   id: string;
@@ -11,53 +11,72 @@ interface PropertyCardProps {
   location: string;
   price: number;
   images: string;
-  onClick?: () => void;
-  className: string;
+  className?: string;
+  noOfRooms?: number;
+  noOfBathrooms?: number;
 }
 
 const PropertyCard = ({
   id,
-  title,
   category,
   location,
   price,
   images,
-  className,
+  className = "",
+  noOfRooms,
+  noOfBathrooms,
 }: PropertyCardProps) => {
   return (
-    <div
-      className={`w-full cursor-pointer transition-transform duration-300 ${className}`}
-      onClick={() => {
-        redirect(`/property/${id}`);
-      }}
-    >
-      <div className="relative">
-        <Image
-          className="w-full h-52 object-cover rounded-xl transition-all duration-300 hover:shadow-lg"
-          src={images || "/placeholder-image.jpg"}
-          width={300}
-          height={200}
-          alt={`${title || category} Image`}
-        />
-        <div className="absolute top-2 right-2 bg-background text-secondary px-3 py-1 rounded-md font-light text-sm opacity-90 flex items-center gap-1">
-          <Building size={16} />
-          {category}
+    <Link href={`/property/${id}`} className={`block group ${className}`}>
+      <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+        {/* Image */}
+        <div className="relative h-52 overflow-hidden">
+          <Image
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            src={images || "/placeholder-image.jpg"}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            alt={`${category} in ${location}`}
+          />
+          {/* Price badge */}
+          <div className="absolute top-3 right-3 bg-black/75 backdrop-blur-sm text-white text-sm font-semibold px-3 py-1.5 rounded-xl">
+            NPR {price?.toLocaleString()}<span className="text-white/70 text-xs font-normal">/mo</span>
+          </div>
+          {/* Category badge */}
+          <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+            <Tag size={11} />
+            {category?.replace("_", " ")}
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 space-y-3">
+          <div className="flex items-start gap-1.5 text-gray-500 text-sm">
+            <MapPin size={14} className="mt-0.5 shrink-0 text-[#789274]" />
+            <span className="truncate font-medium">{location}</span>
+          </div>
+
+          {(noOfRooms !== undefined || noOfBathrooms !== undefined) && (
+            <div className="flex items-center gap-4 text-xs text-gray-500">
+              {noOfRooms !== undefined && (
+                <span className="flex items-center gap-1">
+                  <Bed size={13} /> {noOfRooms} Bed{noOfRooms !== 1 ? "s" : ""}
+                </span>
+              )}
+              {noOfBathrooms !== undefined && (
+                <span className="flex items-center gap-1">
+                  <Bath size={13} /> {noOfBathrooms} Bath{noOfBathrooms !== 1 ? "s" : ""}
+                </span>
+              )}
+            </div>
+          )}
+
+          <button className="w-full py-2.5 bg-[#789274] hover:bg-[#5a6d56] text-white text-sm font-semibold rounded-xl transition-colors duration-200">
+            View Details
+          </button>
         </div>
       </div>
-      <div className="flex flex-col gap-2 mt-3">
-        {title && <h3 className="font-semibold text-lg">{title}</h3>}
-        <span className="text-secondary flex items-center gap-1">
-          <MapPin size={16} />
-          {location}
-        </span>
-        <span className="text-small-text flex items-center gap-1">
-          Price: NPR {price}
-        </span>
-        <button className="px-4 py-2 bg-primary text-background rounded-md hover:bg-[#5a6d56] transition duration-200 flex items-center justify-center gap-2">
-          Get Info
-        </button>
-      </div>
-    </div>
+    </Link>
   );
 };
 

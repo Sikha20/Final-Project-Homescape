@@ -26,23 +26,26 @@ export default async function ManageListings({ searchParams }: TManageListingsPa
   const token = (await searchParams)?.token;
   const transaction_id = (await searchParams)?.transaction_id;
 
+  if (!pidx) {
+    return <ManageListingsPage />;
+  }
+
   try {
-    if (pidx) {
-      const paymentStatus = await checkPaymentStatus(pidx);
-      if (paymentStatus.response.status !== 'Completed') {
-        return (
-          <>
-            <script dangerouslySetInnerHTML={{__html: `
+    const paymentStatus = await checkPaymentStatus(pidx);
+    if (paymentStatus.response.status !== 'Completed') {
+      return (
+        <>
+          <script dangerouslySetInnerHTML={{__html: `
               if (window.opener && !window.opener.closed) {
                 window.opener.location.href = window.location.href;
                 window.close();
               }
             `}} />
-            <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-              <div className="bg-white p-10 rounded-[2rem] shadow-xl border border-gray-100 max-w-md w-full">
-                <div className="text-center">
+          <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+            <div className="bg-white p-10 rounded-[2rem] shadow-xl border border-gray-100 max-w-md w-full">
+              <div className="text-center">
                 <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                   <span className="text-4xl text-red-500">✕</span>
+                  <span className="text-4xl text-red-500">✕</span>
                 </div>
                 <h2 className="text-3xl font-extrabold text-red-500 mb-4">Payment Failed</h2>
                 <p className="text-gray-600 mb-8 font-medium">Your payment could not be processed. Please try again later.</p>
@@ -54,12 +57,10 @@ export default async function ManageListings({ searchParams }: TManageListingsPa
               </div>
             </div>
           </div>
-          </>
-        );
-      }
+        </>
+      );
     }
 
-    // Verify purchase_order_id exists before proceeding
     if (!purchase_order_id) {
       throw new Error("Property ID is required");
     }

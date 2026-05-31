@@ -1,66 +1,94 @@
 import { FaInstagram, FaTiktok, FaYoutube, FaTwitter, FaFacebook, FaLinkedin } from "react-icons/fa";
+import { Home } from "lucide-react";
+import Link from "next/link";
 
 const Footer = () => {
-    const currentYear = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();
 
-    return (
-        <footer className="bg-black text-white py-10 w-screen">
-            <div className="container mx-auto px-4">
-                <div className="grid md:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-8">
-                    {/* About Us */}
-                    <nav aria-label="About Us">
-                        <h4 className="text-lg font-semibold mb-4">About us</h4>
-                        <ul className="space-y-2">
-                            <li><a href="#" className="hover:underline">About Homescape</a></li>
-                            <li><a href="#" className="hover:underline">Why use Homescape</a></li>
-                            <li><a href="#" className="hover:underline">How Homescape Works</a></li>
-                        </ul>
-                    </nav>
-                    {/* Our Services */}
-                    <nav aria-label="Our Services">
-                        <h4 className="text-lg font-semibold mb-4">Our services</h4>
-                        <ul className="space-y-2">
-                            <li><a href="#" className="hover:underline">Letting a residential</a></li>
-                            <li><a href="#" className="hover:underline">Finding a Residential</a></li>
-                            <li><a href="#" className="hover:underline">Blogs</a></li>
-                            <li><a href="#" className="hover:underline">Reviews</a></li>
-                        </ul>
-                    </nav>
-                    {/* Contact Us */}
-                    <nav aria-label="Contact Us">
-                        <h4 className="text-lg font-semibold mb-4">Contact us</h4>
-                        <ul className="space-y-2">
-                            <li><a href="#" className="hover:underline">Contact us</a></li>
-                            <li><a href="#" className="hover:underline">Help center</a></li>
-                            <li><a href="#" className="hover:underline">FAQ</a></li>
-                        </ul>
-                        {/* Social Media */}
-                        <h4 className="text-lg font-semibold mt-4">Follow us:</h4>
-                        <div className="flex space-x-4 mt-2">
-                            <a href="#" aria-label="Instagram" className="p-2 bg-gray-700 rounded-full hover:bg-gray-600"><FaInstagram /></a>
-                            <a href="#" aria-label="TikTok" className="p-2 bg-gray-700 rounded-full hover:bg-gray-600"><FaTiktok /></a>
-                            <a href="#" aria-label="YouTube" className="p-2 bg-gray-700 rounded-full hover:bg-gray-600"><FaYoutube /></a>
-                            <a href="#" aria-label="Twitter" className="p-2 bg-gray-700 rounded-full hover:bg-gray-600"><FaTwitter /></a>
-                            <a href="#" aria-label="Facebook" className="p-2 bg-gray-700 rounded-full hover:bg-gray-600"><FaFacebook /></a>
-                            <a href="#" aria-label="LinkedIn" className="p-2 bg-gray-700 rounded-full hover:bg-gray-600"><FaLinkedin /></a>
-                        </div>
-                    </nav>
-                    {/* Terms & Privacy */}
-                    <nav aria-label="Terms & Privacy">
-                        <h4 className="text-lg font-semibold mb-4">Terms & Privacy</h4>
-                        <ul className="space-y-2">
-                            <li><a href="#" className="hover:underline">Terms and Conditions</a></li>
-                            <li><a href="#" className="hover:underline">Privacy Policy</a></li>
-                        </ul>
-                    </nav>
-                </div>
-                {/* Footer Bottom */}
-                <div className="text-center mt-8 border-t border-gray-700 pt-4">
-                    <p>&copy; {currentYear} Designed by <span className="font-bold">Sikha Gajmer as FYP Project</span></p>
-                </div>
+  const socials = [
+    { icon: FaInstagram, label: "Instagram" },
+    { icon: FaTiktok, label: "TikTok" },
+    { icon: FaYoutube, label: "YouTube" },
+    { icon: FaTwitter, label: "Twitter" },
+    { icon: FaFacebook, label: "Facebook" },
+    { icon: FaLinkedin, label: "LinkedIn" },
+  ];
+
+  return (
+    <footer className="bg-gray-950 text-gray-300 w-full">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-14 pb-8">
+        {/* Top: Logo + columns */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-10 mb-12">
+          {/* Brand */}
+          <div className="col-span-2 sm:col-span-2 md:col-span-2">
+            <Link href="/" className="flex items-center gap-2 mb-4">
+              <div className="flex items-center justify-center bg-[#789274] rounded-full p-2">
+                <Home className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-lg font-bold text-white">Homescape</span>
+            </Link>
+            <p className="text-sm text-gray-400 leading-relaxed max-w-xs">
+              Nepal&apos;s modern rental platform connecting landlords and tenants without brokers or hidden fees.
+            </p>
+            <div className="flex flex-wrap gap-2 mt-5">
+              {socials.map(({ icon: Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="p-2.5 bg-gray-800 rounded-full hover:bg-[#789274] transition-colors text-sm"
+                >
+                  <Icon />
+                </a>
+              ))}
             </div>
-        </footer>
-    );
+          </div>
+
+          {/* About */}
+          <nav aria-label="About">
+            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">About</h4>
+            <ul className="space-y-3">
+              {["About Homescape", "Why Homescape", "How It Works"].map((item) => (
+                <li key={item}>
+                  <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">{item}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Services */}
+          <nav aria-label="Services">
+            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Services</h4>
+            <ul className="space-y-3">
+              {["List a Property", "Find a Rental", "Blogs", "Reviews"].map((item) => (
+                <li key={item}>
+                  <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">{item}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Support */}
+          <nav aria-label="Support">
+            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Support</h4>
+            <ul className="space-y-3">
+              {["Contact Us", "Help Center", "FAQ", "Privacy Policy", "Terms"].map((item) => (
+                <li key={item}>
+                  <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">{item}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
+          <p>&copy; {currentYear} Homescape. All rights reserved.</p>
+          <p>Designed by <span className="text-gray-400 font-medium">Sikha Gajmer</span> · FYP Project</p>
+        </div>
+      </div>
+    </footer>
+  );
 };
 
 export default Footer;

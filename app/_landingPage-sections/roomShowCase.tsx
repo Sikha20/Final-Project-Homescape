@@ -1,14 +1,11 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import RoomCard from "./roomCard";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { db } from "@/lib/db";
 
 export default async function RoomShowcaseSection() {
-  //   Get latest properties
-  const properties = await prisma.property.findMany({
-    where: { isListed: true },
+  const properties = await db.property.findMany({
+    where: { isListed: true, isBooked: false },
     take: 3,
     orderBy: { createdAt: "desc" },
     include: {

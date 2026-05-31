@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
-// Define prop types
 interface FAQItemProps {
   question: string;
   answer: string;
@@ -13,21 +12,23 @@ export default function FAQItem({ question, answer }: FAQItemProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="border-b py-4">
+    <div className={`border border-gray-200 rounded-xl overflow-hidden mb-3 transition-shadow ${isOpen ? "shadow-sm" : ""}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex justify-between items-center w-full text-left font-semibold text-lg"
+        className="flex justify-between items-center w-full text-left px-5 py-4 font-semibold text-gray-900 hover:bg-gray-50 transition-colors"
       >
-        <span>{question}</span>
-        {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+        <span className="pr-4 text-sm sm:text-base">{question}</span>
+        <ChevronDown
+          className={`w-5 h-5 text-[#789274] shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       <div
         className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          isOpen ? "max-h-40 opacity-100 mt-2" : "max-h-0 opacity-0"
+          isOpen ? "max-h-60 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        <p className="text-gray-600 text-base">{answer}</p>
+        <p className="px-5 pb-5 text-gray-600 text-sm leading-relaxed">{answer}</p>
       </div>
     </div>
   );
