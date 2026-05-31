@@ -113,11 +113,14 @@ async function Page({
 
                 {properties.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {properties.filter(Boolean).map((property: TProperty) => (
+                        {properties.filter(Boolean).map((property: (TProperty & { landlord?: Record<string, unknown> }) | null) => {
+                            if (!property) return null;
+                            return (
                             <div key={property?.id} className="transform transition duration-200 hover:scale-[1.02]">
-                                <PropertyCard property={property as any} />
+                                <PropertyCard property={property as TProperty & { landlord?: Record<string, unknown> }} />
                             </div>
-                        ))}
+                        );
+                        })}
                     </div>
                 ) : (
                     <div className="text-center py-10">

@@ -78,7 +78,7 @@ export default function VacancyAnnouncementForm({ properties, currentUserId }: P
         <div>
           <h2 className="text-2xl font-bold text-gray-900">📢 Vacancy Announcements</h2>
           <p className="text-sm text-gray-500 mt-1">
-            Mark one of your properties as "Available Soon" so prospective tenants can plan ahead.
+            Mark one of your properties as &quot;Available Soon&quot; so prospective tenants can plan ahead.
           </p>
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function VacancyAnnouncementForm({ properties, currentUserId }: P
           })}
         </div>
         {properties.length === 0 && (
-          <p className="text-sm text-gray-400 italic">You haven't listed any properties yet.</p>
+          <p className="text-sm text-gray-400 italic">You haven&apos;t listed any properties yet.</p>
         )}
       </div>
 
@@ -145,7 +145,7 @@ export default function VacancyAnnouncementForm({ properties, currentUserId }: P
             )}
             <div className="min-w-0 flex-1">
               <p className="font-bold text-gray-900 text-base">
-                {selected.category.replace("_", " ")} in {selected.location}
+                {selected.category.replace('_', ' ')} in {selected.location}
               </p>
               <p className="text-sm text-[#789274] font-semibold">
                 NPR {selected.price.toLocaleString()} / month
@@ -191,7 +191,7 @@ export default function VacancyAnnouncementForm({ properties, currentUserId }: P
                   </p>
                   {ann.notes && (
                     <p className="mt-2 text-sm text-gray-600 italic bg-white/70 rounded-lg px-3 py-2 border border-white/80">
-                      "{ann.notes}"
+                      &quot;{ann.notes}&quot;
                     </p>
                   )}
                   {isTenantPosted && (
@@ -243,7 +243,7 @@ export default function VacancyAnnouncementForm({ properties, currentUserId }: P
                   <span className="text-sm text-gray-500">days from today</span>
                 </div>
                 <p className="text-xs text-gray-400 mt-1">
-                  This will show as "Available in X days" on the landing page.
+                  This will show as &quot;Available in X days&quot; on the landing page.
                 </p>
               </div>
 

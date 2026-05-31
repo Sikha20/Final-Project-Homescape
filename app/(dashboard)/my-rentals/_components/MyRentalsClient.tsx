@@ -7,14 +7,15 @@ import { initializePayment } from "@/actions/Payment";
 import toast from "react-hot-toast";
 import { TProperty } from "@/lib/types";
 
-export default function MyRentalsClient({ rentals }: { rentals: any[] }) {
+export default function MyRentalsClient({ rentals }: { rentals: Array<{ id: string; property: TProperty & { landlord?: Record<string, unknown>; images?: Array<Record<string, unknown>>; Payment?: Array<Record<string, unknown>> } }> }) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
-  const handlePayRent = async (property: any) => {
+  const handlePayRent = async (property: TProperty | null) => {
+    if (!property) return;
     setLoadingId(property.id);
     try {
       const result = await initializePayment({
-        property: property as unknown as TProperty,
+        property,
         totalAmount: property.price,
       });
 
@@ -24,8 +25,9 @@ export default function MyRentalsClient({ rentals }: { rentals: any[] }) {
         toast.error(result.message || "Failed to initialize rent payment.");
         setLoadingId(null);
       }
-    } catch (error: any) {
-      toast.error(error.message || "An unexpected error occurred.");
+    } catch (error: Error | unknown) {
+      const errorMsg = error instanceof Error ? error.message : "An unexpected error occurred.";
+      toast.error(errorMsg);
       setLoadingId(null);
     }
   };
@@ -39,7 +41,7 @@ export default function MyRentalsClient({ rentals }: { rentals: any[] }) {
           </svg>
         </div>
         <h2 className="text-3xl font-extrabold text-gray-900 mb-2">No Active Rentals</h2>
-        <p className="text-gray-500 mb-8 max-w-md text-center">You haven't booked any properties yet. Once you rent a property, it will appear here for you to manage.</p>
+        <p className="text-gray-500 mb-8 max-w-md text-center">You haven&apos;t booked any properties yet. Once you rent a property, it will appear here for you to manage.</p>
         <Link href="/dashboard">
           <button className="bg-[#789274] hover:bg-[#5a6d56] px-8 py-3 rounded-xl text-white font-semibold transition-colors shadow-sm">
             Browse Properties
@@ -57,7 +59,8 @@ export default function MyRentalsClient({ rentals }: { rentals: any[] }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {rentals.map((rental) => {
+        {rentals.filter(Boolean).map((rental) => {
+          if (!rental || !rental.property) return null;
           const property = rental.property;
           const latestPayment = property.Payment?.[0];
           
@@ -67,7 +70,7 @@ export default function MyRentalsClient({ rentals }: { rentals: any[] }) {
           let lastPaidStr = "N/A";
 
           if (latestPayment) {
-            const lastPaidDate = new Date(latestPayment.createdAt);
+            const lastPaidDate = new Date(latestPayment.createdAt as unknown as string | number | Date);
             lastPaidStr = lastPaidDate.toLocaleDateString();
             const now = new Date();
             const diffTime = Math.abs(now.getTime() - lastPaidDate.getTime());

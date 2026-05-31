@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { createVacancyAnnouncement, removeVacancyAnnouncement } from "@/actions/vacancyAnnouncement";
 import toast from "react-hot-toast";
@@ -76,12 +77,12 @@ export default function LandingVacancyForm({ userId, properties }: Props) {
             <p className="text-xs text-gray-500">Sign in to post an upcoming vacancy announcement here.</p>
           </div>
         </div>
-        <a
+        <Link
           href="/sign-in"
           className="shrink-0 px-4 py-2 bg-[#789274] hover:bg-[#5a6d56] text-white text-sm font-semibold rounded-xl transition-colors"
         >
           Sign In to Post
-        </a>
+        </Link>
       </div>
     );
   }
@@ -186,7 +187,7 @@ export default function LandingVacancyForm({ userId, properties }: Props) {
                 <p className="text-xs text-gray-500 mt-0.5">
                   Vacant from {new Date(ann.vacantFrom).toLocaleDateString("en-NP", { day: "numeric", month: "short", year: "numeric" })}
                 </p>
-                {ann.notes && <p className="text-xs italic text-gray-600 mt-1">"{ann.notes}"</p>}
+                {ann.notes && <p className="text-xs italic text-gray-600 mt-1">&quot;{ann.notes}&quot;</p>}
               </div>
               <div className="flex flex-col gap-1.5 shrink-0">
                 <button onClick={() => setShowForm(true)} className="text-xs px-3 py-1 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">

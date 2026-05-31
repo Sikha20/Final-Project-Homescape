@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import toast from 'react-hot-toast';
 
-function PropertyCard({ property }: { property: TProperty & { landlord?: any } }) {
+function PropertyCard({ property }: { property: TProperty & { landlord?: { emails?: Array<{ email: string }> } } }) {
     const [isLoading, setIsLoading] = useState(false);
     const [rejectionReason, setRejectionReason] = useState("");
 

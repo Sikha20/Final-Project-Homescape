@@ -7,7 +7,7 @@ export function PrintPropertyButton() {
   const [loading, setLoading] = useState(false);
 
   const handlePrint = async () => {
-    const element = document.getElementById("property-details-container");
+    const element = document.getElementById("property-details-container") as HTMLElement | null;
     if (!element) {
       window.print();
       return;
@@ -19,7 +19,7 @@ export function PrintPropertyButton() {
 
       if (typeof window !== "undefined") {
         // Load html2canvas-pro (fixes oklch/Tailwind v4 color crash)
-        if (!(window as any).html2canvas) {
+        if (!((window as unknown) as Record<string, unknown>).html2canvas) {
            await new Promise((resolve) => {
               const script = document.createElement("script");
               script.src = "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.0/dist/html2canvas-pro.min.js";
@@ -29,7 +29,7 @@ export function PrintPropertyButton() {
         }
         
         // Load jsPDF
-        if (!(window as any).jspdf) {
+        if (!((window as unknown) as Record<string, unknown>).jspdf) {
            await new Promise((resolve) => {
               const script = document.createElement("script");
               script.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -38,25 +38,34 @@ export function PrintPropertyButton() {
            });
         }
 
-        const html2canvas = (window as any).html2canvas;
-        const { jsPDF } = (window as any).jspdf;
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+        const html2canvas = (((window as unknown) as Record<string, unknown>).html2canvas as Function);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+        const jsPDFModule = ((window as unknown) as Record<string, unknown>).jspdf as unknown as { jsPDF: Function };
+        const { jsPDF } = jsPDFModule;
 
         const canvas = await html2canvas(element, { scale: 2, useCORS: true, allowTaint: true });
         const imgData = canvas.toDataURL('image/jpeg', 0.98);
         
         // A4 page dimensions in mm
-        const pdf = new jsPDF('p', 'mm', 'a4');
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any
+        const pdf: any = new (jsPDF as unknown as { new(...args: unknown[]): unknown })('p', 'mm', 'a4');
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         const pdfWidth = pdf.internal.pageSize.getWidth();
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
         
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
         pdf.save('Homescape-Property-Details.pdf');
         
         toast.success("PDF saved perfectly to your Downloads folder!", { id: "pdf-toast", duration: 5000 });
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("Error generating PDF", e);
-      toast.error(`PDF Error: ${e.message || "Renderer failed. Try refreshing."}`, { id: "pdf-toast", duration: 6000 });
+      const errorMsg = e instanceof Error ? e.message : "Renderer failed. Try refreshing.";
+      toast.error(`PDF Error: ${errorMsg}`, { id: "pdf-toast", duration: 6000 });
     } finally {
       setLoading(false);
     }

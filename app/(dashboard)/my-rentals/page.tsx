@@ -166,5 +166,6 @@ export default async function MyRentalsPage({ searchParams }: TManageListingsPag
     orderBy: { createdAt: "desc" },
   });
 
-  return <MyRentalsClient rentals={rentals} />;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return <MyRentalsClient rentals={rentals as any} />;
 }

@@ -177,10 +177,10 @@ export default function TenantVacancyNotice({
             /* No announcement yet — prompt tenant to post */
             <div>
               <p className="text-sm font-semibold text-gray-700 mb-1">
-                Planning to move out of <span className="text-[#789274]">{propertyTitle}</span>?
+                Planning to move out of <span className="text-[#789274]">{propertyTitle}</span>&apos;?
               </p>
               <p className="text-xs text-gray-500 mb-3">
-                Let your landlord and future tenants know when you'll be vacating.
+                Let your landlord and future tenants know when you&apos;ll be vacating.
               </p>
               <button
                 type="button"

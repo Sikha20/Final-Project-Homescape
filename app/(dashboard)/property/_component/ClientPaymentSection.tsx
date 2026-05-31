@@ -1,20 +1,12 @@
 "use client";
 
 import { initializePayment } from '@/actions/Payment';
-// import { db } from '@/lib/db';
 import { TProperty } from '@/lib/types';
-// import { useAuth } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 
 function ClientPaymentSection({ property }: { property: TProperty }) {
-    const router = useRouter();
-    // const { userId } = useAuth();
-
-
     const [selectedMonths, setSelectedMonths] = useState(1);
-    const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
 
     const paymentInitialization = async () => {
         try {

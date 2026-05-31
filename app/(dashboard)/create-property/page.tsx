@@ -201,10 +201,11 @@ const PropertyForm = () => {
               <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-4">
                 {selectedImages.map((file, index) => (
                   <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200 aspect-square">
-                    <img
+                    <Image
                       src={URL.createObjectURL(file)}
                       alt={`Preview ${index}`}
                       className="object-cover w-full h-full"
+                      fill
                     />
                     <button
                       type="button"

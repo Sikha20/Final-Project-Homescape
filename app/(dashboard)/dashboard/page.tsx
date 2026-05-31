@@ -4,7 +4,6 @@ import React from "react";
 import FilterSection from "./_components/FilterProperties";
 import { db } from "@/lib/db";
 import { Location, PropertyType, TSearchParams } from "@/lib/types";
-import { auth } from "@clerk/nextjs/server";
 
 type WhereConditions = {
   location?: Location;
@@ -16,7 +15,6 @@ type WhereConditions = {
 };
 
 async function Page({ searchParams }: TSearchParams) {
-  const { userId } = await auth()
   const location = (await searchParams)?.location as Location;
   const category = (await searchParams)?.category as PropertyType;
   const noOfRooms = Number((await searchParams)?.noOfRooms) || undefined;

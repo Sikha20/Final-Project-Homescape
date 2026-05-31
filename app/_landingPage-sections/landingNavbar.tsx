@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 import { useState } from "react";
 import { Menu, X, Home } from "lucide-react";
 

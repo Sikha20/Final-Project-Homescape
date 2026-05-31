@@ -115,7 +115,7 @@ export interface MapPickerProps {
 
 const MapPicker = ({ onLocationChange, city }: MapPickerProps) => {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<Record<string, string>[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isReverting, setIsReverting] = useState(false);
   const [markerPos, setMarkerPos] = useState<[number, number] | null>(null);
@@ -149,7 +149,7 @@ const MapPicker = ({ onLocationChange, city }: MapPickerProps) => {
   };
 
   /* Pick from dropdown */
-  const pickResult = (r: any) => {
+  const pickResult = (r: Record<string, string>) => {
     const lat = parseFloat(r.lat);
     const lng = parseFloat(r.lon);
     const pos: [number, number] = [lat, lng];
@@ -179,8 +179,8 @@ const MapPicker = ({ onLocationChange, city }: MapPickerProps) => {
   }, [onLocationChange]);
 
   /* Drag end on marker */
-  const handleDragEnd = useCallback(async (e: any) => {
-    const { lat, lng } = e.target.getLatLng();
+  const handleDragEnd = useCallback(async (e: L.DragEndEvent) => {
+    const { lat, lng } = (e.target as L.Marker).getLatLng();
     setMarkerPos([lat, lng]);
     onLocationChange(lat, lng);
     setIsReverting(true);

@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
 interface AdminTabSwitcherProps {
   currentTab: "properties" | "users";
-  q: string;
 }
 
-export default function AdminTabSwitcher({ currentTab, q }: AdminTabSwitcherProps) {
+export default function AdminTabSwitcher({ currentTab }: AdminTabSwitcherProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();

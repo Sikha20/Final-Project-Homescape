@@ -1,7 +1,6 @@
 "use client";
 import { Show, UserButton } from "@clerk/nextjs";
 import { Home, Menu } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
