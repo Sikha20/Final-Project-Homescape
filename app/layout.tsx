@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "react-hot-toast";
+import { ReduxProvider } from "@/store/provider";
 
 
 // font imported form google font
@@ -29,10 +30,10 @@ export default function RootLayout({
         <body
           className={`${poppins.className}`}
         >
-          <Toaster />
-
-
-          {children}
+          <ReduxProvider>
+            <Toaster />
+            {children}
+          </ReduxProvider>
         </body>
       </html>
     </ClerkProvider>
