@@ -47,7 +47,7 @@ export function BuyPropertyDialog({ property }: { property: TProperty }) {
                 onClick={handleOpenDialog}
                 className="w-full bg-[#789274] hover:bg-[#5a6d56] text-white py-4 rounded-xl text-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-emerald-500/30"
             >
-                Buy This Property
+                Book This Property
             </Button>
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
                 <DialogPortal>

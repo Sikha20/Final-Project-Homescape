@@ -88,7 +88,7 @@ function PropertyCard({ property }: { property: TProperty & { landlord?: { email
 
                 <div className="mt-4">
                     <div className="mb-2">
-                        <span className="font-bold">${property.price ?? 'N/A'}</span> /month
+                        <span className="font-bold">NRs. {property.price ?? 'N/A'}</span> /month
                     </div>
                     <div className="mb-2">
                         <span>{property.noOfRooms ?? 0} beds</span> •
